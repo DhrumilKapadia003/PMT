@@ -1,0 +1,2368 @@
+PENTEST REPORT
+PMT
+
+pmtsolutions
+Attn. Moe Hassan
+2515 N Front st
+Harrisbug, PA, 17110
+August 13, 2025
+Report Version: 1.0
+
+CONFIDENTIAL
+
+Cyparta Software House
+Egypt – 6 October
+support@cyparta.com
+
+Table of Contents
+List of Figures .................................................................................... 4
+1 Document Control ....................................................................... 5
+1.1 Team .................................................................................................................. 5
+1.2 List of Changes ................................................................................................ 5
+
+2 Executive Summary ..................................................................... 6
+2.1 Overview .......................................................................................................... 6
+2.2 Identified Vulnerabilities ............................................................................... 7
+
+3 Methodology ................................................................................ 9
+3.1 Objective ......................................................................................................... 9
+3.2 Scope ................................................................................................................. 9
+3.3 User Accounts and Permissions .................................................................. 10
+
+4 Findings ....................................................................................... 11
+I1: Debug enabled in example config ................................................................. 11
+I2: Account deletion via GET without authentication ...................................... 12
+I3: Array contains duplicate keys ........................................................................ 13
+I4: Avoid using console in code that runs on browser ..................................... 18
+I5: Class method doesn't comply with PSR standards ...................................... 19
+I6: Dependency audit incomplete ....................................................................... 21
+I7: Documentation comments not found for functions and classes .............. 22
+I8: Found assignment operators in conditional expressions .......................... 23
+I9: Found duplicate keys in object literals ......................................................... 25
+I10: Found empty block statements ................................................................... 29
+I11: Found empty functions ................................................................................. 31
+I12: Found multiple import of the same path ................................................... 33
+I13: Found unreachable code .............................................................................. 35
+I14: Mass assignment of sensitive fields in Customer model ......................... 38
+I15: Model creation from unsanitized request data ......................................... 39
+
+CONFIDENTIAL
+
+PMT
+
+2
+
+I16: Overly permissive CORS policy ..................................................................... 40
+I17: Path traversal in storage download ............................................................ 41
+I18: Public audit & edit routes allow unauthenticated access ........................ 42
+I19: Unauthenticated API endpoints .................................................................. 43
+I20: Unnecessary return await function found ................................................. 44
+I21: Unrestricted image upload type .................................................................. 46
+I22: Use of compute intensive function in loop conditi ................................... 47
+I23: Useless template literal found ..................................................................... 49
+
+A Appendix ..................................................................................... 53
+A.1 Static Appendix Section .............................................................................. 53
+A.2
+
+......................................................................................................................... 53
+
+CONFIDENTIAL
+
+PMT
+
+3
+
+List of Figures
+Figure 1 - Distribution of identified vulnerabilities ......................................................................................... 8
+
+CONFIDENTIAL
+
+PMT
+
+4
+
+1 Document Control
+1.1 Team
+Contact
+
+Details
+
+Role
+Pentester,
+Reviewer
+
+Eslam Elhadedy
+
+1.2 List of Changes
+Version Description
+
+CONFIDENTIAL
+
+Date
+
+PMT
+
+5
+
+2 Executive Summary
+2.1 Overview
+TODO: Executive Summary
+This repository contains a comprehensive Laravel 10 application tailored for managing a
+transportation or service marketplace. It integrates a rich administrative dashboard and RESTful APIs
+built on top of the Craftable admin toolkit, enabling management of drivers, customers, routes, jobs,
+services, vehicles, vendors, and pricing data.
+
+Key Architectural Components
+• Backend Framework: Laravel 10 with auto‑generated CRUD modules for numerous resources
+(drivers, customers, services, jobs, vendors, etc.).
+• Admin Panel: Extensive routes/web.php setup for admin workflows, leveraging Craftable
+( brackets/craftable ) to scaffold controllers, views, and form components.
+• Models
+app/Models
+contains
+domain
+entities
+&
+Business
+Logic:
+like Driver , JobLocation , VendorServicePrice , CityPricing , and various feedback or notification
+models.
+• Real‑Time & Messaging: Uses Firebase Cloud Messaging ( app/Services/FCMService.php ), Laravel
+WebSockets, and Pusher for push notifications and live updates. Jobs ( app/Jobs ) handle
+asynchronous notifications.
+• Auditing & Logging: Incorporates owen-it/laravel-auditing and Spatie Activitylog for tracking
+changes; app/Events and app/Listeners record job status updates.
+• Rules & Validation: Custom validation logic in app/Rules ensures driver availability and prevents
+overlapping schedules.
+• Views & Frontend Templates: Blade templates under resources/views , including admin UI
+elements, vendor pricing, working hours, and email notifications.
+• Testing: Minimal scaffolding with example feature and unit tests under tests/ .
+
+Dependencies & Tooling
+• Core packages: Laravel Passport & Sanctum for authentication, Doctrine DBAL for database
+operations, Maatwebsite Excel for import/export, and Barryvdh DOMPDF for PDF generation.
+• Dev tools: Laravel Pint for code style, PHPUnit for testing, and Brackets Admin Generator for
+scaffolding.
+Overall, the project provides a feature-rich backend for managing a service marketplace, complete
+with administrative CRUD interfaces, real-time communication, auditing, and custom validation rules.
+
+Note
+The repository contains no Figma prototypes or software requirements specification (SRS), leaving the
+project’s intent and scalability assumptions unclear; searches for “figma” returned nothing, and “srs”
+appeared only in package-lock.json integrity strings rather than a true specification
+
+CONFIDENTIAL
+
+PMT
+
+6
+
+2.2 Identified Vulnerabilities
+#
+
+CVSS Description
+
+Page
+
+I1
+
+0.0
+
+Debug enabled in example config
+
+11
+
+I2
+
+0.0
+
+Account deletion via GET without authentication
+
+12
+
+I3
+
+0.0
+
+Array contains duplicate keys
+
+13
+
+I4
+
+0.0
+
+Avoid using console in code that runs on browser
+
+18
+
+I5
+
+0.0
+
+Class method doesn't comply with PSR standards
+
+19
+
+I6
+
+0.0
+
+Dependency audit incomplete
+
+21
+
+I7
+
+0.0
+
+Documentation comments not found for functions and classes
+
+22
+
+I8
+
+0.0
+
+Found assignment operators in conditional expressions
+
+23
+
+I9
+
+0.0
+
+Found duplicate keys in object literals
+
+25
+
+I10
+
+0.0
+
+Found empty block statements
+
+29
+
+I11
+
+0.0
+
+Found empty functions
+
+31
+
+I12
+
+0.0
+
+Found multiple import of the same path
+
+33
+
+I13
+
+0.0
+
+Found unreachable code
+
+35
+
+I14
+
+0.0
+
+Mass assignment of sensitive fields in Customer model
+
+38
+
+I15
+
+0.0
+
+Model creation from unsanitized request data
+
+39
+
+I16
+
+0.0
+
+Overly permissive CORS policy
+
+40
+
+I17
+
+0.0
+
+Path traversal in storage download
+
+41
+
+I18
+
+0.0
+
+Public audit & edit routes allow unauthenticated access
+
+42
+
+I19
+
+0.0
+
+Unauthenticated API endpoints
+
+43
+
+I20
+
+0.0
+
+Unnecessary return await function found
+
+44
+
+I21
+
+0.0
+
+Unrestricted image upload type
+
+46
+
+I22
+
+0.0
+
+Use of compute intensive function in loop conditi
+
+47
+
+I23
+
+0.0
+
+Useless template literal found
+
+49
+
+Vulnerability Overview
+In the course of this penetration test 23 Info vulnerabilities were identified:
+
+CONFIDENTIAL
+
+PMT
+
+7
+
+Figure 1 - Distribution of identified vulnerabilities
+
+CONFIDENTIAL
+
+PMT
+
+8
+
+3 Methodology
+This is a static text built into the design template. If this text changes from report to report, you can
+easily make it dynamic by adding a new report field and replacing the text by the used variable, e.g.:
+{{ report.methodology }}
+
+3.1 Objective
+This is also a static text. This time it's written in markdown.
+Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut
+labore et dolore magna aliquyam erat, sed diam voluptua.
+• Lorem ipsum dolor sit amet
+• consetetur sadipscing elitr
+• sed diam nonumy eirmod tempor
+• Stet clita kasd gubergren
+• dolore magna aliquyam erat
+
+3.2 Scope
+Here comes a static text with dynamic components:
+Lorem ipsum dolor sit amet, consetetur, from Aug 11, 2025 to Aug 20, 2025 no sea takimata sanctus
+est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sea takimata
+sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur, TODO person days
+consetetur sadipscing elitr, sea takimata sanctus est Lorem ipsum dolor sit amet.
+TODO: Scope for the Source Code Review
+To effectively review the codebase, we can focus on the following areas:
+1. Architecture & Organization
+◦ Validate directory structure and naming conventions.
+◦ Confirm adherence to Laravel’s conventions (controllers, routes, migrations, etc.).
+◦ Ensure modules and packages are logically separated and documented.
+2. Code Quality & Maintainability
+◦ Check for clear, well-commented code and consistent formatting.
+◦ Evaluate complexity and potential duplication (e.g., helper classes, repeated logic).
+◦ Verify that TODO comments are actionable or addressed.
+3. Security & Validation
+◦ Inspect authentication, authorization, and permission checks.
+◦ Review input validation and sanitization (controller requests, middleware).
+◦ Look for potential vulnerabilities (SQL injection, XSS, CSRF, data exposure).
+4. Testing & Reliability
+◦ Review existing unit, feature, or integration tests for coverage.
+
+CONFIDENTIAL
+
+PMT
+
+9
+
+◦ Confirm that critical paths (authentication, payment, data storage) are well-tested.
+◦ Identify areas lacking tests or requiring refactoring for testability.
+5. Performance & Scalability
+◦ Examine database queries (e.g., eager loading, indexes).
+◦ Assess caching strategies and configuration.
+◦ Evaluate asynchronous/queue usage for heavy processes.
+6. Documentation & Developer Experience
+◦ Verify README and developer docs are up to date.
+◦ Check for onboarding materials, environment setup, and contribution guidelines.
+◦ Ensure dependencies are documented and manageable.
+This scope should guide our review to ensure the codebase is clean, secure, and maintainable. If any
+particular module or feature needs deeper analysis, let me know!
+
+3.3 User Accounts and Permissions
+TODO: Provided Users
+• admin@tawsele.com
+• provider9@tawsele.com
+
+CONFIDENTIAL
+
+PMT
+
+10
+
+4 Findings
+I1: Debug enabled in example config
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Example environment configuration
+
+References
+
+.env.example lines 3‑4
+
+Overview
+Sample .env file enables debug mode and lacks an application key.
+
+Details
+Deploying this configuration to production could expose stack traces and use an empty APP_KEY ,
+weakening encryption.
+# .env.example
+APP_DEBUG=true
+APP_KEY=
+
+Recommendation
+In documentation, emphasize setting APP_DEBUG=false and generating a unique APP_KEY for
+production environments.
+
+CONFIDENTIAL
+
+PMT
+
+11
+
+I2: Account deletion via GET without authentication
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Account deletion endpoint in routes/api.php
+
+References
+
+routes/api.php line 189
+
+Overview
+Account deletion is triggered by a GET request with no authentication or CSRF protection.
+
+Details
+An attacker could embed a link or image pointing to this endpoint, causing a user’s account to be
+deleted on simple visit.
+// routes/api.php
+Route::get('deleteaccount', [ApiController::class, 'deleteaccount']);
+
+Recommendation
+Change to a DELETE route, require authentication middleware, and ensure CSRF protection or token
+verification.
+
+CONFIDENTIAL
+
+PMT
+
+12
+
+I3: Array contains duplicate keys
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+• resources/lang/en/admin.php
+• app/Http/Requests/Admin/
+Service/UpdateService.php
+• app/Http/Requests/Admin/Driver/
+UpdateDriver.php
+
+Target
+
+References
+
+• app/Http/Requests/Admin/Driver/
+StoreDriver.php
+• app/Http/Requests/Admin/
+Customer/UpdateCustomer.php
+
+https://www.php.net/manual/en/language.types.array.php
+
+Overview
+This array contains one or more duplicate keys, which can result in unexpected output. Only the last
+value associated with the duplicated key will be present in the array.
+It is recommended to either make all keys unique or remove the key-value pairs with duplicate keys
+
+Details
+Array has 2 duplicate keys with value 'assistant' ('assistant', 'assistant')
+resources/lang/en/admin.php
+
+],
+
+],
+
+'assistant' => [
+
+'title' => 'Assistants',
+
+'actions' => [
+
+Array has 3 duplicate keys with value 'customer-feedback' ('customer-feedback', 'customer-feedback',
+'customer-feedback')
+resources/lang/en/admin.php
+
+],
+
+],
+
+'customer-feedback' => [
+
+'title' => 'Customer Feedbacks',
+
+'actions' => [
+
+CONFIDENTIAL
+
+PMT
+
+13
+
+Array has 2 duplicate keys with value 'driver-feedback' ('driver-feedback', 'driver-feedback')
+resources/lang/en/admin.php
+
+],
+
+],
+
+'driver-feedback' => [
+
+'title' => 'Driver Feedbacks',
+
+'actions' => [
+
+Array has 2 duplicate keys with value 'driver_signature.required' ('driver_signature.required',
+'driver_signature.required')
+app/Http/Requests/Admin/Service/UpdateService.php
+public function messages(): array
+{
+return [
+'driver_signature.required'=>'The Driver Signature is Required!',
+'category_id.sometimes' => 'The category is optional.',
+'service_name.string' => 'The service name must be a string.',
+'fixed_fare.numeric' => 'The fixed fare must be a number.',
+
+Array has 2 duplicate keys with value 'salary' ('salary', 'salary')
+app/Http/Requests/Admin/Driver/UpdateDriver.php
+//
+}
+//
+}
+// ],
+'salary' => [
+function ($attribute, $value, $fail) {
+$employeeType = request()->input('employee_type');
+if (in_array($employeeType, [0, 1]) && empty($value)) {
+
+Array has 2 duplicate keys with value 'address' ('address', 'address')
+app/Http/Requests/Admin/Driver/UpdateDriver.php
+
+'string'],
+
+'email_verified' => ['nullable', 'boolean'],
+'service_ids' => ['nullable'],
+'availble_slots' => ['nullable', 'string'],
+'address' => ['nullable', 'string'],
+
+'city' => ['nullable',
+
+'state_id' => ['nullable', 'boolean'],
+'country_id' => ['nullable', 'boolean'],
+
+Array has 2 duplicate keys with value 'gender' ('gender', 'gender')
+app/Http/Requests/Admin/Driver/UpdateDriver.php
+'business_address' => ['nullable', 'string'],
+'main_line_phone' => ['nullable', 'string'],
+
+CONFIDENTIAL
+
+PMT
+
+14
+
+'business_tdlr' => ['nullable', 'string'],
+'gender' => ['nullable'],
+'business_ein' => ['nullable', 'string'],
+'agent_contact_info' => ['nullable', 'string'],
+'hear_about_tug' => ['nullable', 'string'],
+
+Array has 2 duplicate keys with value 'last_name' ('last_name', 'last_name')
+app/Http/Requests/Admin/Driver/UpdateDriver.php
+'prefer_type' => ['nullable'],
+'first_name' => ['required', 'regex:/^[a-zA-Z\s]+$/'],
+// 'last_name' => ['required', 'regex:/^[a-zA-Z\s]+$/'],
+'last_name' => [
+function ($attribute, $value, $fail) {
+$employeeType = request()->input('employee_type');
+if (in_array($employeeType, [0, 1]) && empty($value)) {
+
+Array has 2 duplicate keys with value 'salary' ('salary', 'salary')
+app/Http/Requests/Admin/Driver/StoreDriver.php
+//
+}
+//
+}
+// ],
+'salary' => [
+function ($attribute, $value, $fail) {
+$employeeType = request()->input('employee_type');
+if (in_array($employeeType, [0, 1]) && empty($value)) {
+
+Array has 2 duplicate keys with value 'address' ('address', 'address')
+app/Http/Requests/Admin/Driver/StoreDriver.php
+
+'string'],
+
+'email_verified' => ['nullable', 'boolean'],
+'service_ids' => ['nullable'],
+'availble_slots' => ['nullable', 'string'],
+'address' => ['nullable', 'string'],
+
+'city' => ['nullable',
+
+'state_id' => ['nullable', 'boolean'],
+'country_id' => ['nullable', 'boolean'],
+
+Array has 2 duplicate keys with value 'gender' ('gender', 'gender')
+app/Http/Requests/Admin/Driver/StoreDriver.php
+'middle_name' => ['nullable', 'regex:/^[a-zA-Z\s]+$/'],
+// 'password' => ['required', 'min:8', 'max:8', 'regex:/^.*(?=.{3,})(?=.*[azA-Z])(?=.*[0-9]).*$/', 'string'],
+'business_name' => ['nullable', 'string'],
+'gender' => ['nullable'],
+'business_address' => ['nullable',
+'string'],
+'main_line_phone' => ['nullable', 'string'],
+'business_tdlr' => ['nullable', 'string'],
+
+Array has 2 duplicate keys with value 'last_name' ('last_name', 'last_name')
+
+CONFIDENTIAL
+
+PMT
+
+15
+
+app/Http/Requests/Admin/Driver/StoreDriver.php
+'prefer_type' => ['nullable'],
+'first_name' => ['required', 'regex:/^[a-zA-Z\s]+$/'],
+// 'last_name' => ['required', 'regex:/^[a-zA-Z\s]+$/'],
+'last_name' => [
+function ($attribute, $value, $fail) {
+$employeeType = request()->input('employee_type');
+if (in_array($employeeType, [0, 1]) && empty($value)) {
+
+Array has 2 duplicate keys with value 'gender' ('gender', 'gender')
+app/Http/Requests/Admin/Customer/UpdateCustomer.php
+'country_code' => ['required', 'string'],
+'phone_number' => ['sometimes', 'string'],
+'birth_date' => ['nullable', 'date'],
+'gender' => ['nullable', 'string'],
+['nullable', 'boolean'],
+'weight' => ['nullable'],
+'email_verified' => ['nullable', 'boolean'],
+
+'phone_verified' =>
+
+Recommendation
+Bad practice
+class Symbol
+{
+// The constants EQ and IS have the same value here
+private const EQ = '=';
+private const IS = '=';
+private const NEQ = '!=';
+public function map($sign): string
+{
+$array = [
+self::EQ => '= %s',
+self::IS => '== %s', // invalid: self::IS has the same value as self::EQ,
+meaning the value associated with self::EQ will be overwritten.
+self::NEQ => '!= %s',
+];
+
+}
+
+}
+
+return $array[$sign];
+
+Recommended
+class Symbol
+{
+// Assign a unique value to each constant
+private const EQ = '=';
+
+CONFIDENTIAL
+
+PMT
+
+16
+
+private const IS = '=';
+private const NEQ = '!=';
+public function map($sign): string
+{
+$array = [
+self::EQ => '= %s',
+self::IS => '== %s', // valid: this is okay now since the keys have been
+fixed.
+self::NEQ => '!= %s',
+];
+
+}
+
+}
+
+return $array[$sign];
+
+CONFIDENTIAL
+
+PMT
+
+17
+
+I4: Avoid using console in code that runs on browser
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+resources/js/admin/working-hour/Form.js
+
+References
+
+-
+
+Overview
+It is considered a best practice to avoid the use of any console methods in JavaScript code that will run
+on the browser.
+
+Details
+Avoid using console in code that runs on the browser
+resources/js/admin/working-hour/Form.js
+
+}
+
+return time; // Return original if parsing fails
+
+console.log("Local Time Parsed =>", localTime.format());
+// Step 3: Convert to the target timezone
+let convertedTime = localTime.tz(userTimeZone);
+
+Avoid using console in code that runs on the browser
+resources/js/admin/working-hour/Form.js
+let today = moment().format("YYYY-MM-DD"); // Get current date
+let fullDateTime = `${today} ${time}`; // Combine date with provided time
+
+default)
+Kolkata");
+
+console.log("Full DateTime =>", fullDateTime);
+// Step 2: Parse with timezone (assuming time is in 'Asia/Kolkata' by
+let localTime = moment.tz(fullDateTime, "YYYY-MM-DD HH:mm:ss", "Asia/
+
+Recommendation
+TODO recommendation
+
+CONFIDENTIAL
+
+PMT
+
+18
+
+I5: Class method doesn't comply with PSR standards
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+• tests/Unit/ExampleTest.php
+• app/Models/VendorSetPricing.php
+• app/Models/Vendor.php
+
+Target
+
+References
+
+• https://www.php-fig.org/psr/
+• https://techterms.com/definition/camelcase
+
+Overview
+As per PSR-1, class methods must be declared in the camelCase .
+It is recommended that you follow PSR standards while developing PHP applications so the code is
+consistent and can be easily maintained. you have average of 75 function with the same issue
+
+Details
+tests/Feature/ExampleTest.php Class method test_the_application_returns_a_successful_response()
+doesn't comply with the PSR standard
+/**
+
+* A basic test example.
+*/
+public function test_the_application_returns_a_successful_response(): void
+$response = $this->get('/');
+
+{
+
+Class method vehicle_location() doesn't comply with the PSR standard
+app/Models/Vehicle.php
+
+}
+
+return $data;
+
+public function vehicle_location()
+{
+return $this->hasOne(VehicleLocation::class);
+}
+
+CONFIDENTIAL
+
+PMT
+
+19
+
+Recommendation
+Bad practice
+class User
+{
+// invalid: class methods can't be defined in PascalCase
+public function GetUser(): array
+{
+// method implementation here
+}
+}
+
+Recommended
+class User
+{
+public function getUser(): array
+{
+// method implementation here
+}
+}
+
+CONFIDENTIAL
+
+PMT
+
+20
+
+I6: Dependency audit incomplete
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Node.js dependencies (package.json, package-lock.json)
+
+References
+
+npm audit --production output
+
+Overview
+Dependency audit failed, leaving packages unchecked for vulnerabilities.
+
+Details
+The audit command returned a 403 error, indicating registry access issues, so known vulnerabilities
+may remain undetected.
+npm audit --production
+# 403 Forbidden (registry access error)
+
+Recommendation
+Configure registry credentials or proxy settings and run npm audit --omit=dev regularly; integrate
+audits into CI to catch vulnerable packages.
+
+CONFIDENTIAL
+
+PMT
+
+21
+
+I7: Documentation comments not found for functions and
+classes
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+-
+
+References
+
+-
+
+Overview
+It is recommended to have documentation comments above, or right inside a function/class
+declaration. This helps developers, users and even the author understand the purpose of a code
+snippet or API function in the future.
+
+Details
+Recommendation
+Bad Practice
+function sum(a, b) {
+return a + b;
+}
+
+Recommended
+/**
+* Function to add two numbers
+* @param a The first number to add
+* @param b The second number to add
+* @returns The sum of two numbers
+*/
+function sum(a, b) {
+return a + b;
+}
+
+CONFIDENTIAL
+
+PMT
+
+22
+
+I8: Found assignment operators in conditional expressions
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+resources/js/admin/driver-proof/Form.js
+
+References
+
+-
+
+Overview
+In conditional statements, it is very easy to mistype a comparison operator (such as == or === ) as an
+assignment operator (such as = ).
+
+Details
+Expected a conditional expression and instead saw an assignment
+resources/js/admin/driver-proof/Form.js
+const today = new Date();
+today.setHours(0, 0, 0, 0); // Ensure we only compare dates, not times
+if (selectedDate = today) {
+this.$notify({ type: 'error',
+title: 'Invalid Expiry Date', text: 'The expiry date must be after today.' });
+this.form.expiry_date = ''; // Reset expiry date if invalid
+}
+
+Recommendation
+Bad Practice
+// Unintentional assignment
+let x;
+if (x = 0) {
+let b = 1;
+}
+
+Recommended
+// Assignment replaced by comparison
+let x;
+
+CONFIDENTIAL
+
+PMT
+
+23
+
+if (x === 0) {
+let b = 1;
+}
+let y;
+if (y === 0) {
+let b = 1;
+}
+
+CONFIDENTIAL
+
+PMT
+
+24
+
+I9: Found duplicate keys in object literals
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+• resources/js/admin/vendor/Formbackup.js
+• resources/js/admin/vehicle/
+Form.js
+• resources/js/admin/specialassistance/backup.js
+
+Target
+
+References
+
+• resources/js/admin/job/
+form_backup.js
+• resources/js/admin/job/Form.js
+• resources/js/admin/geo-location/
+Form.js
+• resources/js/admin/dailyattendance/Listing.js
+
+-
+
+Overview
+Multiple properties with the same key in object literals should be avoided.
+When an object literal has multiple properties with the same key, only the key-value pair that appears
+last in the source code is considered. This renders all the previous property initializations with the
+same key useless.
+
+Details
+Duplicate key 'price'
+resources/js/admin/vendor/Form-backup.js
+
+data
+
+service_id: this.data.service_id || '',
+price: Number(this.data.price) || 0, // Ensure this pulls from the correct
+
+price_type: this.data.price_type || '',
+price:this.data.price || '',
+base_price:
+this.data.base_price || '',
+visit_price: this.data.visit_price || '',
+price_per_mile: this.data.price_per_mile || '',
+
+Duplicate key 'price'
+resources/js/admin/vendor/Form-backup.js
+price_per_mile: '',
+from: Array(1).fill(''),
+to: Array(1).fill(''),
+
+CONFIDENTIAL
+
+PMT
+
+25
+
+price: Array(1).fill('')
+});
+this.$forceUpdate();
+console.log('Updated city prices =', this.form.city_prices);
+
+Duplicate key 'garaging_site'
+resources/js/admin/vehicle/Form.js
+garaging_site: '',
+active_time: '',
+service_category_id: '',
+garaging_site: this.garaging_site ?? '',
+this.providerid || '',
+driver_id: '',
+service_category_ids: '',
+
+provider_id:
+
+Duplicate key 'price'
+resources/js/admin/special-assistance/backup.js
+price_per_mile: '',
+from: Array(15).fill(''),
+to: Array(15).fill(''),
+price: Array(15).fill('')
+
+}
+
+}];
+
+Duplicate key 'price'
+resources/js/admin/special-assistance/backup.js
+price_per_mile: '',
+from: Array(15).fill(''),
+to: Array(15).fill(''),
+price: Array(15).fill('')
+
+});
+
+},
+removeRangePrice(index) {
+
+Duplicate key 'price'
+resources/js/admin/special-assistance/backup.js
+
+}
+
+}
+
+price_per_mile: '',
+from: Array(15).fill(''),
+to: Array(15).fill(''),
+price: Array(15).fill('')
+
+}]
+
+Duplicate key 'form.provider_ids'
+resources/js/admin/job/form_backup.js
+
+CONFIDENTIAL
+
+PMT
+
+26
+
+this.form.provider_ids = selectedProviders;
+this.errors.clear('provider_ids');
+
+{
+
+},
+'form.provider_ids': function(newProviderId)
+console.log(newProviderId.id);
+if (newProviderId) {
+
+Duplicate key 'form.provider_ids'
+resources/js/admin/job/Form.js
+this.form.provider_ids = selectedProviders;
+this.errors.clear("provider_ids");
+
+},
+"form.provider_ids": function (newProviderId) {
+this.fetchProviderData(newProviderId.id);
+} else {
+
+if (newProviderId) {
+
+Duplicate key 'directionsRenderer'
+resources/js/admin/job/Form.js
+map: null,
+pickupMarker: null,
+dropMarkers: [],
+directionsRenderer: null,
+updatingPickup: true,
+selectingPickup: true,
+
+geocoder: null,
+
+Duplicate key 'vendor_id'
+resources/js/admin/job/Form.js
+price: "",
+is_it_subscription: 0,
+vendor_id: this.vendor_login_id || "",
+vendor_id: this.vendor_id || "",
+priority_time: "",
+priority: "",
+
+created_by: "",
+
+Duplicate key 'start_date_time'
+resources/js/admin/job/Form.js
+additional_amount: "",
+mark_paid: false,
+start_date_time: "",
+start_date_time: '',
+price: "",
+is_it_subscription: 0,
+
+CONFIDENTIAL
+
+v: "",
+
+PMT
+
+27
+
+Duplicate key 'watch'
+resources/js/admin/geo-location/Form.js
+this.initializeMap();
+
+},
+
+watch: {
+
+'form.geo_fence'(newRadius) {
+if (this.geoFenceCircle && this.form.latitude && this.form.longitude) {
+this.updateGeoFence();
+
+Duplicate key 'mounted'
+resources/js/admin/daily-attendance/Listing.js
+},
+
+},
+
+mounted() {
+console.log("TIMEZONE =>", this.timeZone)
+console.log("dateFormat =>", this.dateFormat)
+console.log("timeFormat =>", this.timeFormat)
+
+Recommendation
+Bad Practice
+const obj = {
+city: "nyc",
+city: "ohio"
+};
+console.log(obj.city); // ohio
+
+const obj = {
+[0x1]: "nyc",
+[1]: "ohio"
+};
+console.log(obj[1]); // ohio
+
+Recommended
+const foo = {
+city: "nyc",
+country: "US"
+};
+
+CONFIDENTIAL
+
+PMT
+
+28
+
+I10: Found empty block statements
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+resources/js/admin/customer/Form.js
+
+References
+
+-
+
+Overview
+Empty block statements, while not technically errors, usually occur due to refactoring that wasn't
+completed. They can mislead the reader.
+If you still want to keep an empty block, add a comment saying empty inside the block.
+
+Details
+Empty block statement
+resources/js/admin/customer/Form.js
+
+{
+
+watch: {
+"form.address": function (newAddress) {
+if (!newAddress) {
+} else
+this.geocodeAddress(newAddress);
+}
+},
+
+Recommendation
+Bad Practice
+if (someCheck) {}
+while (someCheck) {}
+try {
+doSomething();
+} catch(err) {
+} finally {
+}
+
+CONFIDENTIAL
+
+PMT
+
+29
+
+Recommended
+if (someCheck) {
+// empty
+}
+while (someCheck) {
+/* empty */
+}
+try {
+doSomething();
+} catch (err) {
+// continue regardless of error
+}
+try {
+doSomething();
+} finally {
+/* continue regardless of error */
+}
+
+CONFIDENTIAL
+
+PMT
+
+30
+
+I11: Found empty functions
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+• resources/js/admin/special-assistance/Form.js
+• resources/js/admin/settings/form.js
+• resources/js/admin/punch-report/Listing.js
+• resources/js/admin/punch-report/Form.js
+• resources/js/admin/job/Form.js
+• resources/js/admin/dashboard/Listing.js
+• resources/js/admin/daily-attendance/Listing.js
+
+References
+
+Overview
+Having empty functions hurts readability, and is considered a code-smell. There's almost always a way
+to avoid using them. If you must use one, consider adding a comment to inform the reader of its
+purpose.
+
+Details
+resources/js/admin/special-assistance/Form.js
+
+}
+
+}
+
+},
+created() {
+
+},
+
+mounted() {
+
+console.log("🚀 Initial oldDocuments:", this.oldDocuments);
+
+resources/js/admin/settings/form.js
+
+}
+
+}
+
+},
+mounted(){
+},
+methods: {
+onSubmit() {
+this.$validator.validateAll().then(isValid => {
+
+resources/js/admin/punch-report/Listing.js
+Vue.component('punch-report-listing', {
+mixins: [AppListing],
+
+CONFIDENTIAL
+
+PMT
+
+31
+
+props: ['driverId'],
+mounted() {
+},
+methods: {
+setData(id, url) {
+this.$root.$emit('set-id-and-url', { id, url });
+
+resources/js/admin/punch-report/Form.js
+
+}
+
+// Handle unsupported case (e.g., show alert)
+
+},
+onchangeservice(service) {
+},
+this.$nextTick(() => {
+if (this.$refs.multiselect) {
+
+updateFieldRequired() {
+
+resources/js/admin/dashboard/Listing.js
+
+},
+
+}
+
+},
+mounted(){
+
+}});
+
+resources/js/admin/daily-attendance/Listing.js
+
+});
+
+}
+
+},
+updated() {
+},
+watch: {
+data(newData) {
+// console.log('Paginated Data:', newData);
+
+// Log data changes
+
+Recommendation
+Bad Practice
+getUser('SwaGaLisTiQuE', () => {})
+function f() {}
+
+Recommended
+getUser('SwaGaLisTiQuE', () => {
+// empty because <reason>
+})
+function f() {
+// intentionally empty. <reason>
+}
+
+CONFIDENTIAL
+
+PMT
+
+32
+
+I12: Found multiple import of the same path
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+resources/js/admin/index.js
+
+References
+
+-
+
+Overview
+It is always recommended to group all imports of a single path or source in a single import
+declaration. These usually happen in a codebase when multiple developers are working on the same
+codebase. It helps improving code refactoring and code readability as well.
+
+Details
+resources/js/admin/index.js
+import '../admin/settings/form';
+import './overall-pricing';
+import './new-driver';
+import './driver';
+import './vehicle-location';
+import './pluggable-job';
+
+import './driver'; #called on line 6 and 60
+resources/js/admin/driver/index.js
+import './Listing';
+import './Form';
+import './Listing';
+import './Form';
+
+import './Form'; #called on line 4 and 2 resources/js/admin/driver/index.js
+import './Listing';
+import './Form';
+import './Listing';import './Form';
+
+import './Listing'; #called on line 3 and 1
+
+CONFIDENTIAL
+
+PMT
+
+33
+
+Recommendation
+Bad Practice
+// <!-- index.js -->
+import calc from './calc.js'
+import { add } from './calc.js'
+console.log(add(1, 2))
+
+Recommended
+// <!-- index.js -->
+import calc,
+
+{ add }
+
+from './calc.js'
+
+console.log(add(1, 2))
+
+CONFIDENTIAL
+
+PMT
+
+34
+
+I13: Found unreachable code
+Score
+Vector string
+
+0.0 (Info)
+N/A
+• resources/js/admin/vendor/
+Form.js
+• resources/js/admin/vehicle/
+Form.js
+• resources/js/admin/vehicle-proof/
+Form.js
+
+Target
+
+References
+
+• resources/js/admin/driver/Form.js
+• resources/js/admin/driver-proof/
+Form.js
+• resources/js/admin/customer/
+Form.js
+
+-
+
+Overview
+Some code paths are unreachable because the return , throw , break , and continue statements
+unconditionally exit a block of code. The code statements after the above keywords (which exit the
+code block) will not execute.
+
+Details
+resources/js/admin/vendor/Form.js
+getDateFormatForFlatpickr() {
+const format = window.AppSettings.date_format || 'DD/MM/YYYY';
+return format === 'MM/DD/YYYY' ? 'm/d/Y' : 'd/m/Y';
+return format
+.replace('YYYY',
+'Y')
+.replace('YY', 'y')
+.replace('DD',
+'d')
+.replace('MM', 'm')
+.replace('M', 'n');
+formatDateForDisplay(date) {
+// console.log("finale date=>",date)
+
+},
+
+resources/js/admin/vehicle/Form.js
+getDateFormatForFlatpickr() {
+const format = window.AppSettings.date_format || 'DD/MM/YYYY';
+return format === 'MM/DD/YYYY' ? 'm/d/Y' : 'd/m/Y';
+return format
+.replace('YYYY',
+'Y')
+.replace('YY', 'y')
+.replace('DD',
+'d')
+.replace('MM', 'm')
+.replace('M', 'n');
+formatDateForDisplay(date) {
+// console.log("finale date=>",date)
+
+CONFIDENTIAL
+
+PMT
+
+},
+
+35
+
+resources/js/admin/vehicle-proof/Form.js
+
+'Y')
+'d')
+
+const format = window.AppSettings.date_format || 'DD/MM/YYYY';
+console.log("DK=>", format)
+return format === 'MM/DD/YYYY' ? 'm/d/Y' : 'd/m/Y';
+return format
+.replace('YYYY',
+.replace('YY', 'y')
+.replace('DD',
+.replace('MM', 'm')
+.replace('M', 'n');
+formatDateForDisplay(date) {
+// console.log("finale date=>",date)
+
+},
+
+resources/js/admin/driver-proof/Form.js
+
+'Y')
+'d')
+
+const format = window.AppSettings.date_format || 'DD/MM/YYYY';
+return format === 'MM/DD/YYYY' ? 'm/d/Y' : 'd/m/Y';
+// console.log("datessssss=>", format)
+return format
+.replace('YYYY',
+.replace('YY', 'y')
+.replace('DD',
+.replace('MM', 'm')
+.replace('M', 'n');
+formatDateForDisplay(date) {
+// console.log("finale date=>",date)
+
+},
+
+resources/js/admin/driver-proof/Form.js
+
+'Y')
+'d')
+
+getDateFormatForFlatpickr() {
+const format = window.AppSettings.date_format || 'DD/MM/YYYY';
+return format === 'MM/DD/YYYY' ? 'm/d/Y' : 'd/m/Y';
+return format
+.replace('YYYY',
+.replace('YY', 'y')
+.replace('DD',
+.replace('MM', 'm')
+.replace('M', 'n');
+formatDateForDisplay(date) {
+// console.log("finale date=>",date)
+
+},
+
+resources/js/admin/customer/Form.js
+
+'Y')
+'d')
+
+const format = window.AppSettings.date_format || 'DD/MM/YYYY';
+return format === 'MM/DD/YYYY' ? 'm/d/Y' : 'd/m/Y';
+// console.log("datessssss=>", format)
+return format
+.replace('YYYY',
+.replace('YY', 'y')
+.replace('DD',
+.replace('MM', 'm')
+.replace('M', 'n');
+formatDateForDisplay(date) {
+// console.log("finale date=>",date)
+
+},
+
+Recommendation
+Bad Practice
+function func() {
+return true;
+next_func();
+
+CONFIDENTIAL
+
+PMT
+
+36
+
+}
+function add(a, b) {
+throw new Error("Oops!");
+return a + b;
+}
+while(value) {
+break;
+do_action();
+}
+throw new Error("Oops!");
+console.log("done");
+function check() {
+if (Math.random() < 0.5) {
+return;
+} else {
+throw new Error();
+}
+console.log("done");
+}
+for (;;) {}
+console.log("done");
+
+Recommended
+function func() {
+return calc();
+function calc() {
+return 1;
+}
+}
+switch (func) {
+case 1:
+var x = get_x();
+use_x(x);
+break;
+}
+
+CONFIDENTIAL
+
+PMT
+
+37
+
+I14: Mass assignment of sensitive fields in Customer model
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Customer model
+
+References
+
+app/Models/Customer.php lines 27‑83, 93‑94
+
+Overview
+The model permits mass assignment of all attributes, including sensitive fields.
+
+Details
+With $guarded = [] and a broad $fillable list, attackers can set fields like password , token ,
+or is_admin during create/update operations.
+// app/Models/Customer.php
+class Customer extends Model {
+protected $guarded = [];
+protected $fillable = ['name', 'email', 'password', 'device_token', 'token', /* ...
+*/];
+}
+
+Recommendation
+Remove $guarded = [] , limit $fillable to non-sensitive attributes, and ensure passwords are hashed
+before saving.
+
+CONFIDENTIAL
+
+PMT
+
+38
+
+I15: Model creation from unsanitized request data
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Driver document creation in ApiController
+
+References
+
+app/Http/Controllers/Api/ApiController.php lines 1152‑1177
+
+Overview
+Controller creates records directly from unvalidated request data.
+
+Details
+Using $request->all() allows attackers to inject unexpected fields, leading to mass assignment or
+logic manipulation.
+// app/Http/Controllers/Api/ApiController.php
+DriverDocument::create($request->all());
+
+Recommendation
+• Replace $request->all() with $request->validated() (via Form Request) or manually whitelist
+allowed attributes before creation.
+
+CONFIDENTIAL
+
+PMT
+
+39
+
+I16: Overly permissive CORS policy
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+CORS configuration
+
+References
+
+config/cors.php lines 18‑26
+
+Overview
+The CORS settings allow all origins, methods, and headers.
+
+Details
+Any external site can send requests and read responses, increasing risk of data leakage and CSRF-like
+attacks via cross-site requests.
+// config/cors.php
+'paths' => ['*'],
+'allowed_methods' => ['*'],
+'allowed_origins' => ['*'],
+'allowed_headers' => ['*'],
+
+Recommendation
+Restrict allowed_origins , allowed_methods , and allowed_headers to the minimal set required, and
+avoid using '*' in production.
+
+CONFIDENTIAL
+
+PMT
+
+40
+
+I17: Path traversal in storage download
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Custom file-serving route in routes/web.php
+
+References
+
+routes/web.php lines 45‑56
+
+Overview
+User-supplied path segments are concatenated into a file path without sanitization.
+
+Details
+Attackers can include ../ sequences in the {path} parameter to traverse directories and read
+arbitrary files (e.g., .env ).
+// routes/web.php
+Route::get('storage/{id}/{conversions}/{path?}', function ($id, $conversions, $path = "")
+{
+$filePath = 'app/media/' . $id . '/' . $conversions;
+if ($path != "") {
+$filePath = "app/media/$id/$conversions/$path";
+}
+return response()->file(storage_path($filePath));
+});
+
+Recommendation
+• Validate and sanitize path input, use basename() or Laravel’s Storage facade, and restrict access to
+expected directories only.
+
+CONFIDENTIAL
+
+PMT
+
+41
+
+I18: Public audit & edit routes allow unauthenticated
+access
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+routes/web.php
+
+References
+
+routes/web.php lines 39‑44; OWASP A01:2021 (Broken Access Control), CWE‑284
+
+Overview
+Sensitive admin routes are exposed without authentication.
+
+Details
+Routes for audit logs, job applicant edit links, inactive services, and job cancellation are defined
+without any authentication middleware. This permits unauthorized users to access internal logs, alter
+job applicant data, or cancel jobs directly. Attackers can enumerate IDs and perform actions on behalf
+of other users.
+// routes/web.php
+Route::get('/audit-logs', [AuditController::class, 'index'])->name('audit.logs');
+Route::get('/{jobapplicant}/edit_link', [DriversController::class, 'editLink']);
+
+Recommendation
+Wrap these routes in authentication/authorization middleware (e.g., auth guard and role checks) to
+restrict access to authorized users only.
+
+CONFIDENTIAL
+
+PMT
+
+42
+
+I19: Unauthenticated API endpoints
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Public API endpoints in routes/api.php
+
+References
+
+routes/api.php lines 24‑25
+
+Overview
+Critical API routes operate without authentication or authorization checks.
+
+Details
+Any user can submit data to modify job applicants or verify vehicles, enabling unauthorized data
+manipulation.
+// routes/api.php
+Route::post('/job-applicant-edit-link', [ApiController::class, 'jobApplicantEditLink']);
+Route::post('/verify-vehicle', [ApiController::class, 'verify_vehicle']);
+
+Recommendation
+Apply appropriate authentication middleware (e.g., auth:sanctum ) and implement authorization logic
+to ensure only authorized users can access these endpoints.
+
+CONFIDENTIAL
+
+PMT
+
+43
+
+I20: Unnecessary return await function found
+Score
+Vector string
+Target
+References
+
+0.0 (Info)
+N/A
+• resources/js/admin/city/form_backup.js
+• resources/js/admin/city/Form.js
+• https://dmitripavlutin.com/return-await-promise-javascript/
+• https://eslint.org/docs/latest/rules/no-return-await
+
+Overview
+Returning an awaited value (like with return await f() ) has two problems:
+• It queues an extra microtask, blocking the callstack until return is executed.
+• try blocks only catch a rejected promise if its await ed. return await may introduce unexpected
+hidden control-flow when handling errors.
+
+Details
+resources/js/admin/city/form_backup.js
+async fetchCityBoundary(cityName) {
+const response = await fetch(`https://maps.googleapis.com/maps/api/boundaries/
+${cityName}.geojson`);
+if (response.ok) {
+return await response.json();
+} else {
+throw new Error('Failed to fetch city boundary');
+}
+
+resources/js/admin/city/Form.js
+async fetchCityBoundary(cityName) {
+const response = await fetch(`https://maps.googleapis.com/maps/api/boundaries/
+${cityName}.geojson`, { mode: 'no-cors' });
+if (response.ok) {
+return await response.json();
+} else {
+throw new Error('Failed to fetch city boundary');
+}
+
+CONFIDENTIAL
+
+PMT
+
+44
+
+Recommendation
+Bad Practice
+async function getUserByName(name: string) {
+// find() returns a Promise<User | null >.
+// This promise should be `await`ed by the caller of `getUserByName`.
+return await db.users.find({ userName: name })
+}
+
+Recommended
+async function getUserByName(name: string) {
+// find() returns a Promise<User | null >.
+return db.users.find({ userName: name })
+}
+// OR:
+async function getUserByName(name: string) {
+// If we must `await` the return-value in this function
+// it's better to do it this way. This is more performant:
+const user = await db.users.find({ userName: name })
+return user;
+}
+
+CONFIDENTIAL
+
+PMT
+
+45
+
+I21: Unrestricted image upload type
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+Media collection setup in Customer model
+
+References
+
+app/Models/Customer.php lines 130‑134
+
+Overview
+Uploaded images are only checked against image/* with no size or content validation.
+
+Details
+Attackers can upload large images or disguise malicious files with image headers, potentially
+consuming resources or hiding harmful content.
+// app/Models/Customer.php
+$this->addMediaCollection('avatar')
+->acceptsMimeTypes(['image/*']);
+
+Recommendation
+Enforce stricter MIME type checks, file size limits, and store uploads on a non-public disk; consider
+antivirus scanning.
+
+CONFIDENTIAL
+
+PMT
+
+46
+
+I22: Use of compute intensive function in loop conditi
+Score
+
+0.0 (Info)
+
+Vector string
+
+N/A
+
+Target
+
+app/Rules/NoOverlappingTimes.php
+
+References
+
+-
+
+Overview
+count ,
+database
+One
+or
+more
+compute
+intensive
+functions
+like
+calls( mysqli_query , mysqli_fetch_assoc , etc.) is being used in the loop condition. Though using these
+functions is a cheap operation; however, there's still the function call overhead when calling it on each
+iteration.
+
+It is recommended to copy the result of the function into an variable outside the loop condition.
+
+Details
+count() function used inside for loop
+app/Rules/NoOverlappingTimes.php
+
+});
+
+return strcmp($a['start'], $b['start']);
+
+for ($i = 1; $i < count($slots); $i++) {
+['start'] < $slots[$i - 1]['end']) {
+return false;
+}
+
+if ($slots[$i]
+
+Recommendation
+Bad practice
+// `count()` function is called each time the loop iterates
+for ($i = 0; $i < count($array); $i++) {
+echo $array[$i], PHP_EOL;
+}
+
+CONFIDENTIAL
+
+PMT
+
+47
+
+Recommended
+// `count()` function is called only once
+$arrayCount = count($array);
+for ($i = 0; $i < $arrayCount; $i++) {
+echo $array[$i], PHP_EOL;
+}
+
+CONFIDENTIAL
+
+PMT
+
+48
+
+I23: Useless template literal found
+Score
+Vector string
+
+Target
+
+References
+
+0.0 (Info)
+N/A
+• resources/js/admin/vehiclelocation/Listing.js
+• resources/js/admin/job/
+form_backup.js
+• resources/js/admin/job/
+form_backup.js
+
+• resources/js/admin/job/Form.js
+• resources/js/admin/driverlocation/Listing_old.js
+• resources/js/admin/admin.js
+
+https://en.wikipedia.org/wiki/String_interpolation
+
+Overview
+Description
+Template literals are useful when you need:
+1. Interpolated strings.
+2. Strings that have unescaped double quotes and single quotes.
+3. Strings that need line breaks in them.
+If neither of these three conditions is met, you can replace the template expression with a regular
+string literal.
+
+Details
+resources/js/admin/vehicle-location/Listing.js
+methods: {
+loadGoogleMaps(callback) {
+const googleMapsScript = document.createElement('script');
+googleMapsScript.setAttribute('src', `https://maps.googleapis.com/maps/api/js?
+key=AIzaSyBtc9rWeVXZWZ7H0Iaf30hGWM59D5otv2w&libraries=places`);
+googleMapsScript.onload = callback;
+document.head.appendChild(googleMapsScript);
+},
+
+resources/js/admin/job/form_backup.js
+if (!category_id) return;
+const url = this.data && this.data.id
+
+CONFIDENTIAL
+
+PMT
+
+49
+
+? `edit/data`
+
+: `servicedata/${category_id}`;
+
+axios.get(url)
+
+resources/js/admin/job/form_backup.js
+// console.log('provider data=',providerId);
+const url = this.data && this.data.id
+? `edit/data`
+: `/admin/jobs/data/${providerId}`;
+// console.log(`Fetching from URL: ${url}`);
+
+resources/js/admin/job/Form.js
+// console.log('provider data=',providerId);
+const url = this.data && this.data.id
+? `edit/data`
+: `/admin/jobs/data/${providerId}`;
+// console.log(`Fetching from URL: ${url}`);
+
+resources/js/admin/driver-location/Listing_old.js
+methods: {
+loadGoogleMaps(callback) {
+const googleMapsScript = document.createElement('script');
+googleMapsScript.setAttribute('src', `https://maps.googleapis.com/maps/api/js?
+key=AIzaSyBtc9rWeVXZWZ7H0Iaf30hGWM59D5otv2w&libraries=places`);
+googleMapsScript.onload = callback;
+document.head.appendChild(googleMapsScript);
+},
+
+resources/js/admin/admin.js
+
+// ✅ Date Range Picker Component
+Vue.component('date-range-picker', {
+template: `<input type="text" ref="daterange" class="form-control" placeholder="Select
+Date Range">`,
+props: ['value'],
+watch: {
+value(newVal) {
+
+Recommendation
+Bad Practice
+const dialogue = `"Journey before destination", said Dalinar.`
+const dialogue2 = `What is a 'Kwisatz Haderach'?`
+
+CONFIDENTIAL
+
+PMT
+
+50
+
+Recommended
+const dialogue = '"Journey before destination", said Dalinar.'
+const dialogue2 = "What is a 'Kwisatz Haderach'?"
+const dialogue3 = `"${getLine()}", said ${getChararcter()}`
+
+CONFIDENTIAL
+
+PMT
+
+51
+
+CONFIDENTIAL
+
+PMT
+
+52
+
+A Appendix
+A.1 Static Appendix Section
+TODO: Appendix section content
+
+A.2
+A. Reference Standards & Style Guides
+• PSR-1: Basic Coding Standard
+• PSR-12: Extended Coding Style
+• Laravel Framework Documentation
+B. Recommended Tools for Static Analysis
+• PHPStan or Psalm for static code analysis.
+• PHPCS for coding style enforcement.
+• Laravel Pint for auto-formatting (if following Laravel conventions).
+• ESLint/Prettier for JavaScript assets.
+C. Sample Review Checklist
+1. Architecture
+◦ Follows Laravel directory conventions (Controllers, Models, Routes, etc.)
+◦ No circular dependencies or tight coupling.
+2. Code Quality
+◦ Consistent use of code style and naming conventions.
+◦ Readable, well-commented, and self-documenting functions.
+3. Security
+◦ CSRF and XSS protections enabled where applicable.
+◦ Inputs validated and sanitized; outputs escaped properly.
+◦ No secrets or sensitive data committed.
+4. Testing
+◦ Unit tests for core business logic.
+◦ Feature tests for critical user flows.
+◦ Mocks and stubs used appropriately.
+5. Performance
+◦ Eager loading used to avoid N+1 queries.
+◦ Caching strategies implemented where necessary.
+6. Documentation
+◦ README includes setup instructions and contribution guidelines.
+◦ Clear comments and docblocks for complex logic.
+
+CONFIDENTIAL
+
+PMT
+
+53
+
+D. Further Reading
+• “Clean Code” by Robert C. Martin
+• OWASP Top 10 Security Risks
+• “Refactoring: Improving the Design of Existing Code” by Martin Fowler
+This appendix offers quick references and tools that support the scope of a comprehensive source
+code review. If you need deeper insight into any specific area, let me know!
+
+CONFIDENTIAL
+
+PMT
+
+54
+
+
